@@ -13,6 +13,7 @@ export default function BookForm({ onCreated, disabled }: BookFormProps) {
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
   const sending = useRef(false)
+  const titleInputRef = useRef<HTMLInputElement>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -45,6 +46,7 @@ export default function BookForm({ onCreated, disabled }: BookFormProps) {
       onCreated(book)
       setTitle('')
       setNotice(`Книга «${book.title}» добавлена`)
+      titleInputRef.current?.focus()
     } catch {
       setError('Не удалось добавить книгу. Проверьте сервер и повторите попытку.')
     } finally {
@@ -60,12 +62,13 @@ export default function BookForm({ onCreated, disabled }: BookFormProps) {
         <label htmlFor="book-title">Название книги</label>
         <div className="form-row">
           <input
+            ref={titleInputRef}
             id="book-title"
             name="title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Например, Мастер и Маргарита"
-            disabled={saving}
+            readOnly={saving}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'book-title-error' : undefined}
           />
