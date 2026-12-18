@@ -8,6 +8,9 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [reloadCount, setReloadCount] = useState(0)
+  const [search, setSearch] = useState('')
+  const searchTerm = search.trim().toLowerCase()
+  const visibleBooks = books.filter((book) => book.title.toLowerCase().includes(searchTerm))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -56,6 +59,16 @@ export default function App() {
 
       <section className="book-section" aria-labelledby="books-heading">
         <h2 id="books-heading">Книги</h2>
+        <div className="book-search">
+          <label htmlFor="book-search">Поиск по названию</label>
+          <input
+            id="book-search"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Часть названия книги"
+          />
+        </div>
         {loading && <p className="status-message" role="status">Загрузка книг...</p>}
         {loadError && (
           <div className="request-error" role="alert">
@@ -68,7 +81,10 @@ export default function App() {
         {!loading && !loadError && books.length === 0 && (
           <p className="status-message" role="status">Список пока пуст. Добавьте первую книгу.</p>
         )}
-        {books.length > 0 && <BookList books={books} />}
+        {!loading && !loadError && books.length > 0 && visibleBooks.length === 0 && (
+          <p className="status-message" role="status">Книги не найдены</p>
+        )}
+        {visibleBooks.length > 0 && <BookList books={visibleBooks} />}
       </section>
     </main>
   )
